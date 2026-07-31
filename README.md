@@ -37,11 +37,7 @@ install.packages("remotes")
 remotes::install_github("uby76/ubynet")
 ```
 
-中国大陆用户建议使用 GitCode 下载速度更快：
 
-```r
-remotes::install_git("https://gitcode.com/uby076/ubynet.git")
-```
 
 ---
 ## 🚀 使用示例
