@@ -70,6 +70,11 @@ build_mass_pmd_network <- function(
     
     #
     #
+    if (!requireNamespace("progress", quietly = TRUE)) {
+        message("The 'progress' package is not installed. Installing it now...")
+        install.packages("progress", repos = "https://cloud.r-project.org")
+    }
+
     if (requireNamespace("progress", quietly = TRUE)) {
         pb <- progress::progress_bar$new(
             format = "Processing transformations [:bar] :percent (:current/:total) ETA: :eta",
@@ -79,7 +84,7 @@ build_mass_pmd_network <- function(
         )
         use_progress <- TRUE
     } else {
-        message("Installing progress package for better user experience...")
+        warning("The 'progress' package could not be installed; using text progress instead.")
         use_progress <- FALSE
     }
     
