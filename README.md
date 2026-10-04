@@ -13,15 +13,9 @@
 
 **Software citation example (APA style):**
 
-> Kuan, T. (2025). *ubynet: An R package for molecular data analysis and transformation network construction*. GitHub repository. [https://github.com/uby76/ubynet](https://github.com/uby76/ubynet)
+> Ubynet (2025). *ubynet: An R package for molecular data analysis and transformation network construction*. GitHub repository. [https://github.com/uby76/ubynet](https://github.com/uby76/ubynet)
 
 ---
-<div align="center">
-
-📢 **订阅会把最新的更新发送到邮箱中**  
-👉 [点击这里订阅](https://v.wjx.cn/vm/mH76yJc.aspx)
-
-</div>
 
 ## 安装
 
