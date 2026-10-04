@@ -306,7 +306,9 @@ result <- batch_car_analysis(
   - `error_term`：质量差匹配容差 (默认 1e-5 Da)  
   - `output_dir`：结果输出目录  
 * **输出**：  
-  - 在 `output_dir` 中生成 PMD 网络边表与相关结果文件  
+  - `edges.csv`：可导入 Gephi 的网络边表
+  - `nodes.csv`：可导入 Gephi 的节点表，包含 m/z、分子式及节点度数
+  - 在 `output_dir` 中生成网络统计及相关汇总文件
   - 返回构建好的网络边表  
  
 ---

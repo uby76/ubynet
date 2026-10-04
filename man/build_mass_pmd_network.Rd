@@ -2,7 +2,7 @@
 % Please edit documentation in R/build_mass_pmd_network.R
 \name{build_mass_pmd_network}
 \alias{build_mass_pmd_network}
-\title{Build Mass PMD Network}
+\title{Build Mass-PMD Transformation Network}
 \usage{
 build_mass_pmd_network(
   mol_file,
@@ -12,38 +12,45 @@ build_mass_pmd_network(
 )
 }
 \arguments{
-\item{mol_file}{Character. Path to CSV file containing molecular information with 'Mass' column.}
+\item{mol_file}{Character. Path to a CSV file containing a `Mass` column.
+A `MolForm` column is used for node labels when available.}
 
-\item{trans_file}{Character. Path to CSV file containing transformation database with 'Name' and 'Mass' columns.}
+\item{trans_file}{Character. Path to a CSV file containing `Name` and `Mass`
+columns.}
 
-\item{error_term}{Numeric. Mass tolerance for matching transformations (default: 0.00001).}
+\item{error_term}{Numeric. Mass tolerance for matching transformations
+(default: 0.00001).}
 
-\item{output_dir}{Character. Directory to save results (default: "mass_pmd_network").}
+\item{output_dir}{Character. Directory in which results are saved
+(default: `"mass_pmd_network"`).}
 }
 \value{
-Invisible NULL. Results are saved to files in the output directory.
+A data frame containing the network edges. Results are also written
+  to files in `output_dir`.
 }
 \description{
-Creates a network based on paired mass differences between molecules.
+Constructs a network of potential biochemical transformations based on
+paired mass differences (PMD) between molecules in mass spectrometry data.
+It writes both edge and node tables that can be imported directly into Gephi.
 }
 \details{
-This function reads molecular mass data and a transformation database, then identifies
-potential biochemical transformations by matching mass differences. The results include:
+The output files include:
 \itemize{
-  \item edges.csv - Network edges showing transformations between molecules
-  \item network_stats.txt - Network topology statistics
-  \item node_attributes.csv - Degree information for each mass
-  \item transformation_summary.csv - Count of each transformation type
-  \item sample_summary.csv - Overall dataset summary
+  \item `edges.csv` - Gephi edge table with Source and Target columns.
+  \item `nodes.csv` - Gephi node table with Id, Label, mz, MolForm, and degree columns.
+  \item `network_stats.txt` - Network topology statistics.
+  \item `node_attributes.csv` - Backward-compatible node attributes.
+  \item `transformation_summary.csv` - Count of each transformation type.
+  \item `sample_summary.csv` - Overall dataset summary.
 }
 }
 \examples{
 \dontrun{
-build_mass_pmd_network(
-    mol_file = "MS_MolInfor1.csv",
+edges <- build_mass_pmd_network(
+    mol_file = "inflow.csv",
     trans_file = "Transformation_Database_07-2020.csv",
     error_term = 0.00001,
-    output_dir = "MS_MolInfor2"
+    output_dir = "MS_MolInfor1"
 )
 }
 
