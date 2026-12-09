@@ -11,6 +11,8 @@ ubynet 的质量差匹配与分子转化网络构建参考了以下两项研究�
 - Yu 和 Petrick（2020）提出了基于配对质量差（PMD）的反应组学方法。该方法利用高分辨率质谱中成对特征的 *m/z* 差值，在无需预先鉴定化合物结构的情况下推断潜在反应关系。作者在 R 包 `pmd` 中实现了这一方法。[论文 · Communications Chemistry](https://doi.org/10.1038/s42004-020-00403-z) · [pmd 的 GitHub 仓库](https://github.com/yufree/pmd)
 - Danczak 等（2020）在环境代谢组研究中，将 FT-ICR MS 检测到的分子质量差与已知生化转化的质量差匹配，并利用推断的转化关系构建代谢物关系树。[论文 · Nature Communications](https://doi.org/10.1038/s41467-020-19989-y)
 
+---
+
 整理成正式引用形式可以是这样：
 
 > In order to facilitate the integration of FT-ICR MS data across multiple samples, our team has developed **ubynet**, a specialized R-based software suite that is available for download on GitHub ([https://github.com/uby76/ubynet](https://github.com/uby76/ubynet)).
