@@ -13,7 +13,7 @@ ubynet 的质量差匹配与分子转化网络构建参考了以下两项研究�
 
 ---
 
-整理成正式引用形式可以是这样：
+## 如何引用 ubynet
 
 > In order to facilitate the integration of FT-ICR MS data across multiple samples, our team has developed **ubynet**, a specialized R-based software suite that is available for download on GitHub ([https://github.com/uby76/ubynet](https://github.com/uby76/ubynet)).
 
