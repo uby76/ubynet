@@ -4,7 +4,7 @@
 它提供了从分子数据合并、质量差反应匹配，到构建基于成对质量差 (PMD) 的分子转化网络的完整工具链。  
 适合处理 FTICR-MS 等超高分辨质谱数据的反应分析与分子转化研究。
 
-## 方法来源
+## 1. 方法来源
 
 ubynet 的质量差匹配与分子转化网络构建参考了以下两项研究。
 
@@ -13,7 +13,7 @@ ubynet 的质量差匹配与分子转化网络构建参考了以下两项研究�
 
 ---
 
-## 如何引用 ubynet
+## 2. 如何引用 ubynet
 
 > In order to facilitate the integration of FT-ICR MS data across multiple samples, our team has developed **ubynet**, a specialized R-based software suite that is available for download on GitHub ([https://github.com/uby76/ubynet](https://github.com/uby76/ubynet)).
 
