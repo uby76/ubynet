@@ -21,11 +21,11 @@ ubynet 的质量差匹配与分子转化网络构建参考了以下两项研究�
 
 **Software citation example (APA style):**
 
-> Ubynet (2025). *ubynet: An R package for molecular data analysis and transformation network construction*. GitHub repository. [https://github.com/uby76/ubynet](https://github.com/uby76/ubynet)
+> uby (2025). *ubynet: An R package for molecular data analysis and transformation network construction*. GitHub repository. [https://github.com/uby76/ubynet](https://github.com/uby76/ubynet)
 
 ---
 
-## 安装
+## 3. 安装
 
 请先确保安装 remotes 包（ubynet的安装需要依赖的R包较多，请耐心安装）：
 
@@ -39,14 +39,20 @@ install.packages("remotes")
 remotes::install_github("uby76/ubynet")
 ```
 
+构建分子信息树（示例 7.2）还需要 `phangorn` 和 `ggtree`，其中 `ggtree` 来自 Bioconductor：
 
+```r
+install.packages(c("phangorn", "BiocManager"))
+BiocManager::install("ggtree")
+```
 
 ---
-## 🚀 使用示例
+## 4. 🚀 使用示例
 
 ![Figure 1](images/figure1.png)
 [`两个示例数据`](https://github.com/uby76/ubynet/tree/main/testdata) （inflow.csv和outflow.csv）
-### 所有的函数使用的数据格式均为此模版，注意列名一致即可！
+
+> 所有函数使用的数据格式均以此为模版，注意列名保持一致即可。
 
 ---
 ### 0. Agent 使用
@@ -71,7 +77,6 @@ remotes::install_github("uby76/ubynet")
 ### 1. 合并质量-强度数据（根据mass合并数据）
 
 ```r
-library(tidyr)
 library(ubynet)
 # Merge by mass
 # Put all csv files in the folder E:/data/test
@@ -81,12 +86,11 @@ res <- merge_mass_intensity(
   output_mass_elements = "E:/data/test/mass_el.csv"
 )
 ```
-![Figure 1](images/figure2.png)
+![Figure 2](images/figure2.png)
 
 ### 2. 合并分子式-强度数据（根据Molform合并数据）
 
 ```r
-library(tidyr)
 library(ubynet)
 # Merge by MolForm
 # Put all csv files in the folder E:/data/test
@@ -105,13 +109,11 @@ peakObj <- merge_molform_intensity(
     output_filtered_samples_dir = output_filtered_samples_dir
 )
 ```
-![Figure 1](images/figure3.png)
-
+![Figure 3](images/figure3.png)
 
 ### 3. 前后样本的差异（disappearance，product，resistant），慎重使用存在假阳性
 
 ```r
-library(tidyr)
 library(ubynet)
 # Classify by MolForm, ignoring intensity changes
 classify_MolForm("inflow.csv", "outflow.csv", "classified_results_formul.csv")
@@ -130,16 +132,14 @@ classify_Mass_intensity("inflow.csv", "outflow.csv", "classified_results_Mass_in
 分子式层级：对每个前体分子，加上预定义的元素变化量（数据库中的 reaction delta）生成理论产物分子式，然后与观测到的产物进行匹配。
 Mass 层级：使用质量差匹配前体和产物峰。对每个前体，计算预期产物质量 = 前体质量 + 反应 Δmass，然后在指定容差范围内搜索匹配。
 
-主要改动包括：
+匹配规则说明：
 
-0. 会重新解析分子式，如果分子式和后面的元素并不匹配，会导出分子式和元素不匹配的行
-1. 对分子数据统一进行元素列标准化处理（C, H, O, N, S, Cl, Br, P, I），缺失元素自动补 0；
-2. 重写 match_reactions_by_intensity 函数，基于严格的元素守恒原则进行反应匹配；
-3. 减少因元素缺失或不一致导致的模糊反应匹配结果。
-4. 反应从“部分约束”变成了“全元素严格约束”，比如-O2，只有其他元素不变仅仅只有O去掉2个才会纳入反应
+1. 重新解析分子式；若分子式与元素列不一致，会导出不匹配的行；
+2. 元素列（C, H, O, N, S, Cl, Br, P, I）统一标准化，缺失元素自动补 0；
+3. 基于严格的元素守恒进行匹配：所有元素都必须满足反应变化量。例如 -O2 只在其他元素不变、仅 O 减少 2 时才计入；
+4. 因此可减少因元素缺失或不一致导致的模糊匹配。
 
 ```r
-library(tidyr)
 library(ubynet)
 match_res <- match_reactions_by_intensity(
   file1 = "inflow.csv",
@@ -152,7 +152,6 @@ match_res <- match_reactions_by_intensity(
 ### 5. 基于质量差的反应匹配（慎重使用存在假阳性）
 
 ```r
-library(tidyr)
 library(ubynet)
 match_res2 <- match_reactions_by_mass_difference(
   file1 = "inflow.csv",
@@ -164,13 +163,11 @@ match_res2 <- match_reactions_by_mass_difference(
 ```
 ![Figure 5](images/figure5.png)
 
-
-
 ### 6. 基于已知的分子式和MASS计算的PMD反应网络（单样本）
-### 参考文献：https://www.nature.com/articles/s41467-020-19989-y
+
+> 方法来源：Yu 和 Petrick（2020）、Danczak 等（2020），详见「1. 方法来源」。
 
 ```r
-library(tidyr)
 library(ubynet)
 edges <- build_mass_pmd_network(
   mol_file = "inflow.csv",
@@ -181,14 +178,13 @@ edges <- build_mass_pmd_network(
 
 ```
 
-
 ### 7. 构建树（有三种构建方法）
-### 参考文献：https://www.nature.com/articles/s41467-020-19989-y
+
+> 方法来源：Danczak 等（2020），详见「1. 方法来源」。
 
 ### 7.1 基于的分子间转化关系构建系统发育树
 
 ```r
-library(tidyr)
 library(ubynet)
 # 1. Use the output of "1. Merge mass-intensity data", since mass differences are computed from mass
 data <- read.csv("mass_int.csv", row.names = 1, check.names = FALSE)
@@ -220,11 +216,12 @@ result <- complete_transformation_analysis(
 ### 7.2 基于的分子信息构建系统发育树
 
 ```r
-library(tidyr)
 library(ubynet)
 # Calculate these indices for every sample where possible; column names must match
 # Indices: "C", "H", "O", "N", "S", "P", "DBE", "AI_Mod", "kdefect"
 # Ratios: "OtoC_ratio", "HtoC_ratio", "NtoC_ratio", "PtoC_ratio", "NtoP_ratio"
+# These can be calculated with calculate_chemical_indices() (see section 8);
+# rename its output columns to match, e.g. O_C -> OtoC_ratio, Kendrick_Defect -> kdefect
 
 res <- build_molecular_dendrogram(
   mol_file = "mass_el.csv",
@@ -236,7 +233,6 @@ res <- build_molecular_dendrogram(
 ### 7.3 基于的分子信息和分子间转化关系构建系统发育树
 
 ```r
-library(tidyr)
 library(ubynet)
 result <- build_weighted_dendrogram(
     mol_file = "mass_el.csv",
@@ -250,6 +246,15 @@ result <- build_weighted_dendrogram(
 ---
 
 ### 8. 其他测试函数
+
+```r
+# Calculate chemical indices (AI, AI_Mod, DBE, GFE, NOSC, Kendrick defect, elemental ratios)
+indices <- calculate_chemical_indices(
+  input_file = "merged_molform_elements.csv",
+  output_file = "chemical_indices_results.csv"
+)
+```
+
 ```r
 result <- calculate_car_matrix(
     csv_file = "merged_molform_elements.csv",
@@ -285,7 +290,7 @@ result <- batch_car_analysis(
 
 ---
 
-## 📖 部分函数说明
+## 5. 📖 部分函数说明
 
 ### `merge_mass_intensity()`
 
@@ -323,7 +328,7 @@ result <- batch_car_analysis(
 * **功能**：基于分子信息文件和反应数据库，构建成对质量差 (PMD) 分子转化网络。  
 * **输入**：  
   - `mol_file`：分子信息文件 (CSV)，需包含分子式和质量信息  
-  - `trans_file`：反应数据库文件 (CSV)，需包含 `reaction` 和 `mass_difference` 列  
+  - `trans_file`：反应数据库文件 (CSV)，需包含 `Name` 和 `Mass` 列（格式同 `Transformation_Database_07-2020.csv`）  
   - `error_term`：质量差匹配容差 (默认 1e-5 Da)  
   - `output_dir`：结果输出目录  
 * **输出**：  
@@ -350,14 +355,21 @@ result <- batch_car_analysis(
 
   * 在 `output_dir` 中生成：
 
-    * `*_All-Trans_peak.2.peak.csv`：检测到的峰对及对应的转化关系
-    * `*_All-Trans_num.peak.trans.csv`：每个峰涉及的转化次数
-    * `*_TD_UPGMA.tre`：若 `build_tree=TRUE`，输出系统发育树 (可在 FigTree/iTOL 打开)
+    * `{sample_name}_peak.csv`：检测到的峰对及对应的转化关系
+    * `{sample_name}_trans.csv`：每个峰涉及的转化次数
+    * `{sample_name}_TD_UPGMA.tre`：若 `build_tree=TRUE`，输出系统发育树 (可在 FigTree/iTOL 打开)
   * 返回一个包含以下内容的列表：
 
     * `transformations`：转化检测结果 (峰对与峰统计信息)
     * `tree_analysis`：系统发育树与网络信息 (若 `build_tree=TRUE`)
     * `sample_name`：数据集名称
     * `parameters`：运行参数 (误差、聚类方法等)
+
+---
+
+### `calculate_chemical_indices()`
+* **功能**：根据分子式元素计算化学指数，包括 AI、AI_Mod、DBE、DBE_O、GFE、Kendrick 质量与质量亏损、NOSC 及元素比（O/C、H/C、P/C、N/C、N/P）。
+* **输入**：含元素列的 CSV 文件（默认 `merged_molform_elements.csv`）；`kendrick_base` 可选 `"CH2"`（默认）、`"O"`、`"H2"`、`"COO"`、`"H2O"`
+* **输出**：在原数据基础上添加指数列的数据表，并保存为 CSV
 
 ---
