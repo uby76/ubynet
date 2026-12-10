@@ -373,3 +373,7 @@ result <- batch_car_analysis(
 * **输出**：在原数据基础上添加指数列的数据表，并保存为 CSV
 
 ---
+
+## 6. 许可证
+
+ubynet 采用 [MIT 许可证](LICENSE.md)。

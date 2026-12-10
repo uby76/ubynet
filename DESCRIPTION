@@ -25,7 +25,7 @@ Imports:
 Suggests: 
     progress,
     testthat
-License: What license it uses
+License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 RoxygenType: list(markdown = TRUE)
