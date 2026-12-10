@@ -2,7 +2,8 @@ Package: ubynet
 Type: Package
 Title: Analysis of Molecular Data
 Version: 0.2.2
-Author: Jianwei <jianwei363@gmail.com>
+Author: Jianwei [aut, cre],
+    Claude (Anthropic) [ctb]
 Maintainer: Jianwei <jianwei363@gmail.com>
 Description: Functions for analyzing molecular data, including reaction matching, 
     molecular transformation network construction based on paired mass differences (PMD),

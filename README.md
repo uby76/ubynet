@@ -27,7 +27,7 @@ ubynet 的质量差匹配与分子转化网络构建参考了以下两项研究�
 
 ## 安装
 
-请先确保安装 remotes 包：
+请先确保安装 remotes 包（ubynet的安装需要依赖的R包较多，请耐心安装）：
 
 ```r
 install.packages("remotes")
@@ -49,13 +49,32 @@ remotes::install_github("uby76/ubynet")
 ### 所有的函数使用的数据格式均为此模版，注意列名一致即可！
 
 ---
+### 0. Agent 使用
+
+也可以借助 AI Agent（如 Codex、Claude Code 等）来完成分析：把数据所在文件夹和分析目标告诉 Agent，它会读取数据、调用合适的函数并解释结果。可以参考以下表达：
+
+```text
+我的质谱数据在 E:/data/test 文件夹下（格式同 ubynet 示例数据），
+请帮我合并各样本的 mass-intensity 数据，并比较 inflow 和 outflow 的分子变化。
+```
+
+```text
+请基于 E:/data/test 中的数据构建 PMD 反应网络，并导出可在 Gephi 中打开的节点和边文件。
+```
+
+```text
+请帮我检查 inflow.csv 和 outflow.csv 的列名是否符合要求，然后选择合适的方法进行分析，
+可以使用 ubynet，也可以结合其他 R 包。
+```
+
+---
 ### 1. 合并质量-强度数据（根据mass合并数据）
 
 ```r
 library(tidyr)
 library(ubynet)
-#基于mass的匹配
-#所有的csv文件放在E:/data/test，文件夹下
+# Merge by mass
+# Put all csv files in the folder E:/data/test
 res <- merge_mass_intensity(
   dir_path = "E:/data/test",
   output_mass_intensity = "E:/data/test/mass_int.csv",
@@ -69,14 +88,14 @@ res <- merge_mass_intensity(
 ```r
 library(tidyr)
 library(ubynet)
-#基于molform的匹配
-#所有的csv文件放在E:/data，文件夹下
+# Merge by MolForm
+# Put all csv files in the folder E:/data/test
 dir_path <- "E:/data/test"
-#合并后输出的intensity
+# Output file for merged intensity
 output_molform_intensity <- "E:/data/test/merged_molform_intensity.csv"
-#合并后输出的分子信息
+# Output file for merged molecular information
 output_molform_elements <- "E:/data/test/merged_molform_elements.csv"
-#过滤后的样本（csv）存放位置
+# Output folder for filtered samples (csv)
 output_filtered_samples_dir <- "E:/data/test/filtered_samples"
 
 peakObj <- merge_molform_intensity(
@@ -94,14 +113,14 @@ peakObj <- merge_molform_intensity(
 ```r
 library(tidyr)
 library(ubynet)
-# 不考虑intensity的变化，根据MolForm进行分析
+# Classify by MolForm, ignoring intensity changes
 classify_MolForm("inflow.csv", "outflow.csv", "classified_results_formul.csv")
-# 不考虑intensity的变化，根据Mass进行分析
+# Classify by Mass, ignoring intensity changes
 classify_Mass("inflow.csv", "outflow.csv", "classified_results_Mass.csv")
 
-# 考虑intensity的变化，根据MolForm进行分析
+# Classify by MolForm, considering intensity changes
 classify_MolForm_intensity("inflow.csv", "outflow.csv", "classified_results_formul_intensity.csv")
-# 考虑intensity的变化，根据Mass进行分析
+# Classify by Mass, considering intensity changes
 classify_Mass_intensity("inflow.csv", "outflow.csv", "classified_results_Mass_intensity.csv")
 ```
 ![Figure 4](images/figure4.png)
@@ -140,7 +159,7 @@ match_res2 <- match_reactions_by_mass_difference(
   file2 = "outflow.csv",
   reaction_delta_file = "reaction_delta.csv",
   out_dir = "results",
-  mass_tolerance = 0.005 #设置容差
+  mass_tolerance = 0.005 # Mass tolerance
 )
 ```
 ![Figure 5](images/figure5.png)
@@ -171,27 +190,27 @@ edges <- build_mass_pmd_network(
 ```r
 library(tidyr)
 library(ubynet)
-# 1. 这里要使用「1. 合并质量-强度数据」来进行分析，因为主要是调用的mass进行的差值
+# 1. Use the output of "1. Merge mass-intensity data", since mass differences are computed from mass
 data <- read.csv("mass_int.csv", row.names = 1, check.names = FALSE)
 mol  <- read.csv("mass_el.csv", row.names = 1, check.names = FALSE)
 trans_db <- read.csv("Transformation_Database_07-2020.csv")
 
-# 2. 行名转为数值并保证一致
+# 2. Convert row names to numeric and keep them consistent
 rownames(data) <- as.numeric(rownames(data))
 rownames(mol)  <- as.numeric(rownames(mol))
 common_peaks <- intersect(rownames(data), rownames(mol))
 data <- data[common_peaks, , drop = FALSE]
 mol  <- mol[common_peaks, , drop = FALSE]
 
-# 3. 转换为二进制（存在即为1）
+# 3. Convert to binary (1 = present)
 data[data > 0] <- 1
 
-# 4. 运行完整分析（包括转化检测和树构建）
+# 4. Run the full analysis (transformation detection and tree building)
 result <- complete_transformation_analysis(
   data = data,
   mol = mol,
   trans_db = trans_db,
-  sample_name = "data1",  # 输出文件前缀
+  sample_name = "data1",  # Prefix for output files
   clustering_method = "average",
   build_tree = TRUE
 )
@@ -203,9 +222,9 @@ result <- complete_transformation_analysis(
 ```r
 library(tidyr)
 library(ubynet)
-#  尽可能的每一个样本中计算这些指数，列名一定要一致
-#  指数信息："C", "H", "O", "N", "S", "P", "DBE", "AI_Mod", "kdefect"
-#  比例信息："OtoC_ratio", "HtoC_ratio", "NtoC_ratio", "PtoC_ratio", "NtoP_ratio"
+# Calculate these indices for every sample where possible; column names must match
+# Indices: "C", "H", "O", "N", "S", "P", "DBE", "AI_Mod", "kdefect"
+# Ratios: "OtoC_ratio", "HtoC_ratio", "NtoC_ratio", "PtoC_ratio", "NtoP_ratio"
 
 res <- build_molecular_dendrogram(
   mol_file = "mass_el.csv",
@@ -237,7 +256,7 @@ result <- calculate_car_matrix(
     db_path = "FTICR_CAR_smart.db",
     car_min = 0.45,
     car_max = 1.0,
-    track_direction = FALSE,  # 关闭方向追踪，使用绝对值
+    track_direction = FALSE,  # Disable direction tracking; use absolute values
     small_molecules = c("C", "O", "CH2", "H2O", "CO", "O2", "CO2", "NH3", "NH"),
     export_top = TRUE,
     top_n = 50,
@@ -247,13 +266,13 @@ result <- calculate_car_matrix(
     verbose = TRUE
 )
 
-# 查看统计信息
+# View statistics
 print(result$stats)
 
 ```
 
 ```r
-# 运行分析
+# Run the analysis
 result <- batch_car_analysis(
   sample_folder = "path/to/samples",
   db_output_folder = "path/to/databases",

@@ -112,7 +112,7 @@ ensure_elements_from_molform <- function(df) {
     )
   }
 
-  # 确保元素列存在
+  # Ensure element columns exist
   for (el in element_cols_all) {
     if (!el %in% names(df)) df[[el]] <- 0L
     df[[el]] <- base::suppressWarnings(base::as.integer(df[[el]]))
@@ -158,7 +158,7 @@ ensure_elements_from_molform <- function(df) {
     )
   }
 
-  # 强制以 MolForm 推导值为准
+  # Always use values derived from MolForm
   for (el in element_cols_all) df[[el]] <- derived[[el]]
 
   list(

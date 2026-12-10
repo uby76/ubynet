@@ -23,7 +23,7 @@ match_reactions_by_mass_difference <- function(file1, file2, reaction_delta_file
   names(mol1) <- trimws(names(mol1))
   names(mol2) <- trimws(names(mol2))
 
-  # 检查必要的列
+  # Check required columns
   required_cols_mol <- c("MolForm", "Mass")
   if (!all(required_cols_mol %in% names(mol1)) || !all(required_cols_mol %in% names(mol2))) {
     stop("❌ Error: 'MolForm' and 'Mass' columns are required in input files.")
@@ -46,15 +46,15 @@ match_reactions_by_mass_difference <- function(file1, file2, reaction_delta_file
 
   message("📊 Step 3: Extracting precursor/product molecules...")
 
-  # 提取前体分子 (强度降低的分子)
+  # Extract precursor molecules (decreased intensity)
   data1 <- data %>% filter(pre == 1) %>%
     select(Formula, Mass = Mass_1)
   
-  # 提取产物分子 (强度增加的分子)
+  # Extract product molecules (increased intensity)
   data2 <- data %>% filter(pro == 2) %>%
     select(Formula, Mass = Mass_2)
 
-  # 添加只在一个文件中出现的分子
+  # Add molecules present in only one file
   unique1 <- mol1 %>% filter(!(Formula %in% common$Formula)) %>%
     select(Formula, Mass)
   unique2 <- mol2 %>% filter(!(Formula %in% common$Formula)) %>%
@@ -69,13 +69,13 @@ match_reactions_by_mass_difference <- function(file1, file2, reaction_delta_file
                              error = function(e) stop("❌ Failed to read reaction delta file: ", e))
   names(reaction_delta) <- trimws(names(reaction_delta))
 
-  # 检查反应差异文件必要的列
+  # Check required columns in the reaction delta file
   required_cols_delta <- c("reaction", "mass_difference")
   if (!all(required_cols_delta %in% names(reaction_delta))) {
     stop("❌ Error: 'reaction' and 'mass_difference' columns are required in reaction delta file.")
   }
 
-  # 确保质量相关列是数值型
+  # Ensure mass columns are numeric
   mol1_filtered$Mass <- as.numeric(mol1_filtered$Mass)
   mol2_filtered$Mass <- as.numeric(mol2_filtered$Mass)
   reaction_delta$mass_difference <- as.numeric(reaction_delta$mass_difference)
@@ -93,7 +93,7 @@ match_reactions_by_mass_difference <- function(file1, file2, reaction_delta_file
       precursor_mass <- mol1_filtered$Mass[j]
       expected_product_mass <- precursor_mass + mass_diff
 
-      # 在产物分子中寻找匹配的质量
+      # Find matching masses among product molecules
       mass_matches <- which(abs(mol2_filtered$Mass - expected_product_mass) <= mass_tolerance)
 
       if (length(mass_matches) > 0) {
