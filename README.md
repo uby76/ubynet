@@ -113,6 +113,8 @@ peakObj <- merge_molform_intensity(
 
 ### 3. 前后样本的差异（disappearance，product，resistant），慎重使用存在假阳性
 
+<sub>一点点可能的思考，或许disappearance是否是深度不够没有检出呢，稀释曲线或许会有帮助......</sub>
+
 ```r
 library(ubynet)
 # Classify by MolForm, ignoring intensity changes
