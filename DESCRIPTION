@@ -1,0 +1,33 @@
+Package: ubynet
+Type: Package
+Title: Analysis of Molecular Data
+Version: 0.2.2
+Author: uby [aut, cre],
+    Claude (Anthropic) [ctb]
+Maintainer: uby
+Description: Functions for analyzing molecular data, including reaction matching, 
+    molecular transformation network construction based on paired mass differences (PMD),
+    and biochemical transformation detection.
+Depends: R (>= 3.5.0)
+Imports: 
+    data.table,
+    dplyr,
+    tidyr,
+    utils,
+    readr,
+    igraph,
+    tools,
+    ape,
+    DBI,
+    RSQLite,
+    vegan,
+    progress
+Suggests: 
+    progress,
+    testthat
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+RoxygenType: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+NeedsCompilation: no
